@@ -1,0 +1,87 @@
+{% extends "Main/main.html" %}
+{% load i18n %}
+
+{% block content %}
+<div id="relatoriosTab" class="tab-content active">
+    <div class="relatorios-container">
+        <div class="relatorios-selector">
+            <div class="relatorios-selector-title">
+                <i class="fas fa-calendar" style="margin-right: 8px;"></i>
+                {% trans "Selecione Período para Análise" %}
+            </div>
+            <div class="month-year-row">
+                <div class="form-group" style="flex: 2;">
+                    <label for="relatorioMesSelect">{% trans "Mês" %}</label>
+                    <select id="relatorioMesSelect" onchange="carregarRelatorios()">
+                        <option value="">-- {% trans "Selecione" %} --</option>
+                        <option value="1">{% trans "Janeiro" %}</option>
+                        <option value="2">{% trans "Fevereiro" %}</option>
+                        <option value="3">{% trans "Março" %}</option>
+                        <option value="4">{% trans "Abril" %}</option>
+                        <option value="5">{% trans "Maio" %}</option>
+                        <option value="6">{% trans "Junho" %}</option>
+                        <option value="7">{% trans "Julho" %}</option>
+                        <option value="8">{% trans "Agosto" %}</option>
+                        <option value="9">{% trans "Setembro" %}</option>
+                        <option value="10">{% trans "Outubro" %}</option>
+                        <option value="11">{% trans "Novembro" %}</option>
+                        <option value="12">{% trans "Dezembro" %}</option>
+                    </select>
+                </div>
+                <div class="form-group" style="flex: 1;">
+                    <label for="relatorioAnoSelect">{% trans "Ano" %}</label>
+                    <select id="relatorioAnoSelect" onchange="carregarRelatorios()">
+                        <option value="">-- {% trans "Selecione" %} --</option>
+                        <option value="2019">2019</option>
+                        <option value="2020">2020</option>
+                        <option value="2021">2021</option>
+                        <option value="2022">2022</option>
+                        <option value="2023">2023</option>
+                        <option value="2024">2024</option>
+                        <option value="2025">2025</option>
+                        <option value="2026">2026</option>
+                        <option value="2027">2027</option>
+                        <option value="2028">2028</option>
+                    </select>
+                </div>
+            </div>
+            <div class="relatorios-total" id="relatorioTotalResumo">
+                <span>Total do mês:</span>
+                <strong>€ 0,00</strong>
+            </div>
+        </div>
+
+        <div class="charts-grid">
+            <div class="chart-container">
+                <h3>{% trans "Gastos por Categoria" %}</h3>
+                <canvas id="chartCategoria"></canvas>
+            </div>
+
+            <div class="chart-container">
+                <h3>{% trans "Gastos por Subcategoria" %}</h3>
+                <canvas id="chartSubcategoria"></canvas>
+            </div>
+
+            <div class="chart-container">
+                <h3>{% trans "Gastos por Pessoa" %}</h3>
+                <canvas id="chartPessoa"></canvas>
+            </div>
+
+            <div class="chart-container">
+                <h3>{% trans "Gastos Planejados" %}</h3>
+                <canvas id="chartRecorrentes"></canvas>
+            </div>
+
+            <div class="chart-container" style="grid-column: 1 / -1; min-height: 350px;">
+                <h3>{% trans "Evolução dos Gastos Mensais" %}</h3>
+                <canvas id="chartEvolucao"></canvas>
+            </div>
+
+            <div class="chart-container" style="grid-column: 1 / -1; min-height: 350px;">
+                <h3>{% trans "Comparação com o mês anterior" %}</h3>
+                <canvas id="chartComparacao"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

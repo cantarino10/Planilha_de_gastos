@@ -1,0 +1,133 @@
+{% load static %}
+{% load i18n %}
+
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>{% trans "Planilha de Gastos" %}</title>
+
+    <!-- Google Fonts + Font Awesome Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/base.css' %}">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons/css/flag-icons.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+</head>
+<body>
+{% if messages %}
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        {% for message in messages %}
+            showToast("{{ message }}", 'success');
+        {% endfor %}
+    });
+</script>
+{% endif %}
+
+<!-- MODAL - Gastos Recorrentes -->
+<div class="modal-overlay" id="recurringModal">
+    <div class="modal">
+        <h3 class="modal-title">
+            <i class="fas fa-repeat" style="color: #2563eb; margin-right: 10px;"></i>
+            {% trans "Adicionar Gastos Recorrentes" %}
+        </h3>
+        <p class="modal-description">
+            {% trans "Encontramos gastos recorrentes do mês anterior. Deseja adicioná-los automaticamente?" %}
+        </p>
+        <div class="modal-content" id="recurringList">
+            <!-- Preenchido dinamicamente -->
+        </div>
+        <div class="modal-actions">
+            <button class="btn btn-secondary" onclick="recurringModal.hide(); showToast('Gastos recorrentes não foram adicionados', 'info');">
+                {% trans "Não" %}
+            </button>
+            <button class="btn btn-primary" onclick="addRecurringGastos();">
+                <i class="fas fa-check"></i> {% trans "Sim, Adicionar" %}
+            </button>
+        </div>
+    </div>
+</div>
+
+<div class="layout">
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+        <div class="logo-area">
+            <div class="logo">
+                <i class="fas fa-chart-pie"></i> Planilha
+            </div>
+        </div>
+
+        <div style="flex:1; margin-top: 8px;">
+            <div class="processo">
+                <div style="padding: 10px 0; color: #94a3b8; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px;">
+                    {% trans "Menu" %}
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 8px;">
+                    <a href="{% url 'expenses' %}" style="color: #e2e8f0; text-decoration: none; padding: 10px; border-radius: 6px; transition: all 0.3s; display: flex; align-items: center; gap: 10px;">
+                        <i class="fas fa-home"></i> {% trans "Início" %}
+                    </a>
+                    <a href="{% url 'reports' %}" style="color: #e2e8f0; text-decoration: none; padding: 10px; border-radius: 6px; transition: all 0.3s; display: flex; align-items: center; gap: 10px;">
+                        <i class="fas fa-chart-bar"></i> {% trans "Relatórios" %}
+                    </a>
+                    <a href="#" style="color: #e2e8f0; text-decoration: none; padding: 10px; border-radius: 6px; transition: all 0.3s; display: flex; align-items: center; gap: 10px;">
+                        <i class="fas fa-cog"></i> {% trans "Configurações" %}
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div style="padding-top: 20px; border-top: 1px solid rgba(255, 255, 255, 0.1); color: #94a3b8; font-size: 12px;">
+            <div>{% trans "Planilha de Gastos" %} v1.0</div>
+            <div>{% trans "Criado por Vinicius Cantarino" %} </div>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <div class="main">
+        <header class="header">
+            <div class="dashboard-title">
+                <button id="toggleSidebarBtn" class="toggle-sidebar-btn">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <h2>
+                    <i class="fas fa-chart-pie" style="color: #2563eb; margin-right: 10px;"></i>
+                    {% trans "Planilha de Gastos" %}
+                </h2>
+            </div>
+            
+            <div class="user-area">
+                <div class="notification-icon" title="Notificações">
+                    <i class="far fa-bell"></i>
+                </div>
+            </div>
+        </header>
+
+        {{ initial_tab|default:'inicio'|json_script:"initial-tab" }}
+
+        {% block page_tabs %}
+        <div class="page-tabs">
+            <button class="tab-btn {% if initial_tab|default:'inicio' == 'inicio' %}active{% endif %}" data-tab="inicio" onclick="window.location.href='{% url 'expenses' %}'">
+                <i class="fas fa-home"></i> {% trans "Início" %}
+            </button>
+            <button class="tab-btn {% if initial_tab == 'relatorios' %}active{% endif %}" data-tab="relatorios" onclick="window.location.href='{% url 'reports' %}'">
+                <i class="fas fa-chart-bar"></i> {% trans "Relatórios" %}
+            </button>
+            <button class="tab-btn" data-tab="configuracoes" onclick="switchTab('configuracoes')">
+                <i class="fas fa-cog"></i> {% trans "Configurações" %}
+            </button>
+        </div>
+        {% endblock %}
+
+        <div class="content">
+            {% block content %}{% endblock %}
+        </div>
+    </div>
+</div>
+
+<script src="{% static 'js/planilha.js' %}"></script>
+
+</body>
+</html>

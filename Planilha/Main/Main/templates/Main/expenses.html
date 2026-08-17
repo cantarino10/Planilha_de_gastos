@@ -1,0 +1,168 @@
+{% extends "Main/main.html" %}
+{% load i18n %}
+
+{% block content %}
+<div id="inicioTab" class="tab-content active planilha-container">
+    <div class="left-panel ">
+        <div class="month-selector">
+            <div class="month-selector-title">
+                <i class="fas fa-calendar" style="margin-right: 8px;"></i>
+                {% trans "Selecione Período" %}
+            </div>
+            <div class="month-year-row">
+                <div class="form-group" style="flex: 2;">
+                    <label for="mesSelect">{% trans "Mês" %}</label>
+                    <select id="mesSelect" onchange="carregarPlanilha()">
+                        <option value="">-- {% trans "Selecione" %} --</option>
+                        <option value="1">{% trans "Janeiro" %}</option>
+                        <option value="2">{% trans "Fevereiro" %}</option>
+                        <option value="3">{% trans "Março" %}</option>
+                        <option value="4">{% trans "Abril" %}</option>
+                        <option value="5">{% trans "Maio" %}</option>
+                        <option value="6">{% trans "Junho" %}</option>
+                        <option value="7">{% trans "Julho" %}</option>
+                        <option value="8">{% trans "Agosto" %}</option>
+                        <option value="9">{% trans "Setembro" %}</option>
+                        <option value="10">{% trans "Outubro" %}</option>
+                        <option value="11">{% trans "Novembro" %}</option>
+                        <option value="12">{% trans "Dezembro" %}</option>
+                    </select>
+                </div>
+                <div class="form-group" style="flex: 1;">
+                    <label for="anoSelect">{% trans "Ano" %}</label>
+                    <select id="anoSelect" onchange="carregarPlanilha()">
+                        <option value="">-- {% trans "Selecione" %} --</option>
+                    </select>
+                </div>
+            </div>
+            <div class="button-row">
+                <button class="btn btn-primary" onclick="carregarPlanilha()">
+                    <i class="fas fa-sync-alt"></i> {% trans "Carregar" %}
+                </button>
+                <button id="novaPlanilhaBtn" class="btn btn-secondary" onclick="criarNovaPlanilha()" disabled>
+                    <i class="fas fa-plus"></i> {% trans "Nova" %}
+                </button>
+            </div>
+        </div>
+
+        <div class="form-gasto-section">
+            <div class="form-gasto-section-title">
+                <i class="fas fa-plus-circle" style="margin-right: 8px;"></i>
+                {% trans "Adicionar Gasto" %}
+            </div>
+
+            <form id="formGasto" class="form-gasto">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="gasto">{% trans "Descrição" %}</label>
+                        <input type="text" id="gasto" name="gasto" required placeholder="Ex: Supermercado" disabled>
+                    </div>
+                    <div class="form-group">
+                        <label for="valor">{% trans "Valor" %} (€)</label>
+                        <input type="number" id="valor" name="valor" required placeholder="0.00" step="0.01" min="0" disabled>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="categoria">{% trans "Categoria" %}</label>
+                        <div class="combo-field">
+                            <input type="text" id="categoria" name="categoria" placeholder="Ex: Alimentação" required disabled>
+                            <select id="categoriaSelect" class="combo-select" aria-label="Lista de categorias" disabled>
+                                <option value="">Selecione</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="subcategoria">{% trans "Subcategoria" %}</label>
+                        <div class="combo-field">
+                            <input type="text" id="subcategoria" name="subcategoria" placeholder="Ex: Mercado" disabled>
+                            <select id="subcategoriaSelect" class="combo-select" aria-label="Lista de subcategorias" disabled>
+                                <option value="">Selecione</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="quemgastou">{% trans "Quem Gastou" %}</label>
+                        <select id="quemgastou" name="quemgastou" required disabled>
+                            <option value="">-- {% trans "Selecione" %} --</option>
+                            <option value="Vinicius">Vinicius</option>
+                            <option value="Thais">Thais</option>
+                            <option value="Gasto fixo">{% trans "Gasto fixo" %}</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="data">{% trans "Data" %}</label>
+                        <input type="date" id="data" name="data" required disabled>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group checkbox">
+                        <input type="checkbox" id="recorrente" name="recorrente" disabled>
+                        <label for="recorrente">{% trans "É recorrente?" %}</label>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width: 100%;" disabled>
+                    <i class="fas fa-plus"></i> {% trans "Adicionar Gasto" %}
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div class="right-panel">
+        <div class="table-section">
+            <div class="table-header">
+                <div class="table-title">
+                    <i class="fas fa-list" style="margin-right: 8px;"></i>
+                    {% trans "Gastos do Período" %}
+                </div>
+            </div>
+
+            <div class="table-wrapper">
+                <table id="gastosTable">
+                    <thead>
+                        <tr>
+                            <th class="sortable">{% trans "Descrição" %}</th>
+                            <th class="sortable">{% trans "Categoria" %}</th>
+                            <th class="sortable">{% trans "Subcategoria" %}</th>
+                            <th class="sortable">{% trans "Quem Gastou" %}</th>
+                            <th class="sortable">{% trans "Data" %}</th>
+                            <th class="sortable">{% trans "Valor" %}</th>
+                            <th style="text-align: center; width: 60px;">{% trans "Ações" %}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td colspan="7" style="text-align: center; padding: 40px; color: #94a3b8;">
+                                <div class="empty-state">
+                                    <div class="empty-state-icon">
+                                        <i class="fas fa-inbox"></i>
+                                    </div>
+                                    <div class="empty-state-title">{% trans "Nenhum gasto adicionado" %}</div>
+                                    <div class="empty-state-text">{% trans "Selecione um período e comece a adicionar seus gastos" %}</div>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="table-footer">
+                <span class="total-label">{% trans "Total:" %}</span>
+                <span class="total-valor">0.00 €</span>
+            </div>
+
+            <div class="summary-section">
+                <div style="font-weight: 600; color: #1e293b; margin-bottom: 10px;">
+                    {% trans "Resumo por Pessoa" %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
